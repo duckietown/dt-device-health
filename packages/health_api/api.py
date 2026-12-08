@@ -80,11 +80,12 @@ def _trigger(trigger: str):
 def _detect_wifi_interface() -> str:
     """Return the name of the WiFi interface.
 
-    On the Jetson Orin Nano, interfaces use predictable names (``wlx*`` for USB dongles, ``wlp*``
-    for PCI adapters) instead of the legacy ``wlan0``.
+    Predictable names first (``wlx*`` for USB dongles, ``wlp*`` or ``wlP*`` for PCI adapters, as on
+    the Jetson Orin Nano), then the legacy ``wlan*`` names, then anything else the kernel calls
+    ``wl*``. ``wlan0`` is only the answer when there is no WiFi interface at all.
     """
-    interfaces = [name for _, name in socket.if_nameindex()]
-    for prefix in ("wlx", "wlp"):
+    interfaces = sorted(name for _, name in socket.if_nameindex())
+    for prefix in ("wlx", "wlp", "wlP", "wlan", "wl"):
         for interface in interfaces:
             if interface.startswith(prefix):
                 return interface
